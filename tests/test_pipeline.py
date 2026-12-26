@@ -104,6 +104,10 @@ class PlanTests(unittest.TestCase):
             "--ignore-config",
         ]:
             self.assertIn(a, args)
+        self.assertEqual(
+            args[args.index("-f") + 1], "bv*[height<=720]+ba/b[height<=720]"
+        )
+        self.assertIn("res:720,fps:30,codec:h264", args)
         self.assertNotIn("list=", args[-1])
         self.assertEqual(args[-1], "https://www.youtube.com/watch?v=00000000000")
 

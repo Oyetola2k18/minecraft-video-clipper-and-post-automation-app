@@ -19,10 +19,14 @@ from minecraft_studio.media.tools import (
 from minecraft_studio.settings import ROOT
 
 
-def download_args(src: str, directory: Path) -> list[str]:
+def download_args(src: str, directory: Path, height: int = 720) -> list[str]:
     # Only the explicitly supplied video. A link that also contains a playlist
     # is reduced to a canonical video URL before invoking the command-line tool.
     src = youtube_url(src)
+    if height not in (720, 1080):
+        raise StudioError("Choose 720p or 1080p for the download.")
+    # Filter every fallback before transfer. Some uploads only have 60 fps at 720p.
+    limit = f"[height<={height}]"
     args = [
         *downloader(),
         "--ignore-config",
@@ -54,9 +58,9 @@ def download_args(src: str, directory: Path) -> list[str]:
         "--ffmpeg-location",
         str(Path(binary("ffmpeg")).parent),
         "-S",
-        "res:1080,fps:60,codec:h264",
+        f"res:{height},fps:30,codec:h264",
         "-f",
-        "bv*+ba/b",
+        f"bv*{limit}+ba/b{limit}",
         "--merge-output-format",
         "mkv",
         "--remux-video",
@@ -103,7 +107,7 @@ def get_input(job: Job, dest: Path, progress: Progress) -> Path:
             progress(f"Downloading media  ·  {m[1]}%", 0)
 
     progress("Connecting to YouTube…", 0)
-    args = download_args(job.source, srcdir)
+    args = download_args(job.source, srcdir, job.download_height)
     try:
         run_progress(args, srcdir, on_line)
     except (OSError, StudioError) as exc:

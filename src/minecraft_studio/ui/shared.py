@@ -11,6 +11,7 @@ from PySide6.QtCore import (
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QAbstractItemView,
+    QComboBox,
     QDialog,
     QListWidget,
     QMessageBox,
@@ -56,7 +57,7 @@ class Links(QDialog):
     def __init__(self, parent):
         super().__init__(parent)
         self.setWindowTitle("Add YouTube videos")
-        self.resize(540, 344)
+        self.resize(540, 394)
         box = layout(self, True, 24, 13)
         box.addWidget(label("Paste YouTube links", "big"))
         box.addWidget(
@@ -67,6 +68,14 @@ class Links(QDialog):
             "https://www.youtube.com/watch?v=…\nhttps://youtu.be/…"
         )
         box.addWidget(self.text, 1)
+        row = layout()
+        row.addWidget(label("Download quality", "field"))
+        row.addStretch()
+        self.quality = QComboBox()
+        self.quality.addItem("Up to 720p · Save data", 720)
+        self.quality.addItem("Up to 1080p", 1080)
+        row.addWidget(self.quality)
+        box.addLayout(row)
         note = label(
             "Use links only where downloading is permitted. Local video files also work offline.",
             "muted",

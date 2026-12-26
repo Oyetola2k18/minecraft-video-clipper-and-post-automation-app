@@ -32,6 +32,7 @@ class Job:
     total: int = 0
     parts: list[dict] = field(default_factory=list)
     archived: bool = False
+    download_height: int = 720
 
     @property
     def link(self) -> bool:

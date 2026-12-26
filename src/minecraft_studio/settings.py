@@ -30,4 +30,4 @@ VIDEO_EXTS = {
 
 YOUTUBE = {"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com"}
 
-VERSION = "0.2.1"
+VERSION = "0.2.2"

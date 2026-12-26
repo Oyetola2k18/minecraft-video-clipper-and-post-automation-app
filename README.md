@@ -7,7 +7,7 @@ A Windows desktop application that converts authorised landscape gameplay record
 [![Tests](https://github.com/Oyetola2k18/minecraft-video-clipper-and-post-automation-app/actions/workflows/ci.yml/badge.svg)](https://github.com/Oyetola2k18/minecraft-video-clipper-and-post-automation-app/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Python](https://img.shields.io/badge/Python-3.12%20%7C%203.13-blue)
-![Version](https://img.shields.io/badge/version-0.2.1-lightgrey)
+![Version](https://img.shields.io/badge/version-0.2.2-lightgrey)
 
 Minecraft Studio is an independent open-source project for creators who own or have permission to edit and republish source videos. Editing runs locally and requires no AI service, transcription model or subscription.
 
@@ -143,6 +143,8 @@ For a diagnostic, run `python -m minecraft_studio.diagnostics` in the activated 
 - [Release history](CHANGELOG.md)
 
 ## Project status
+
+Version 0.2.2 caps new YouTube downloads at 720p by default. Choose up to 1080p in the link dialog for the entire batch. At the selected resolution, 30 fps is preferred when available. Saved downloads are reused. Local files and export compression are unchanged.
 
 Version 0.2.1 reorganizes the original 0.2.0 application into an installable Python package and preserves existing SQLite records and part checkpoints. Local rendering, offline download conversion and simulated sequential publishing are covered by automated tests. The application has been exercised with Qt offscreen and FFmpeg on Linux. The new unsigned Windows package still needs a native Windows smoke test. Live YouTube downloading and TikTok publishing depend on external services and account authorisation.
 

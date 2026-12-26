@@ -322,8 +322,8 @@ class StudioWindow(QMainWindow):
         if self.worker:
             return
         dialog = Links(self)
-        if dialog.exec() == QDialog.Accepted:
-            self.add_sources(dialog.urls)
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            self.add_sources(dialog.urls, dialog.quality.currentData())
 
     def files(self):
         if self.worker:
@@ -349,7 +349,7 @@ class StudioWindow(QMainWindow):
         self.add_sources(raw)
         event.acceptProposedAction()
 
-    def add_sources(self, values):
+    def add_sources(self, values, download_height=720):
         if self.worker:
             return
         batch = []
@@ -378,7 +378,7 @@ class StudioWindow(QMainWindow):
                 ):
                     continue
                 active.add(src)
-                batch.append(Job(src))
+                batch.append(Job(src, download_height=download_height))
             except (ValueError, StudioError, OSError) as exc:
                 errors.append(value[:70] + "  —  " + str(exc))
         if batch:

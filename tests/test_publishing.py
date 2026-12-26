@@ -528,7 +528,32 @@ class DownloadTests(unittest.TestCase):
         fixture(local, 1)
         args = source.download_args(self.job.source, self.src)
         self.assertNotIn("--enable-file-urls", args)
-        args[-2:] = ["--enable-file-urls", "--", local.as_uri()]
+        # Local file URLs have no height metadata. Simulate the YouTube format list.
+        metadata = self.base / "clip.info.json"
+        metadata.write_text(
+            json.dumps(
+                {
+                    "id": "clip",
+                    "title": "clip",
+                    "extractor": "youtube",
+                    "extractor_key": "Youtube",
+                    "formats": [
+                        {
+                            "format_id": str(h),
+                            "height": h,
+                            "ext": "mp4",
+                            "url": (
+                                local if h == 720 else self.base / "forbidden.mp4"
+                            ).as_uri(),
+                            "acodec": "aac",
+                            "vcodec": "h264",
+                        }
+                        for h in (720, 1080)
+                    ],
+                }
+            )
+        )
+        args[-2:] = ["--enable-file-urls", "--load-info-json", str(metadata)]
         subprocess.run(
             args,
             cwd=self.src,

@@ -58,7 +58,14 @@ class TestWindow(unittest.TestCase):
         )
         dlg.confirm()
         self.assertEqual(len(dlg.urls), 2)
-        self.win.add_sources(dlg.urls)
+        self.assertEqual(dlg.quality.currentData(), 720)
+        dlg.quality.setCurrentIndex(1)
+        with (
+            patch("minecraft_studio.ui.window.Links", return_value=dlg),
+            patch.object(dlg, "exec", return_value=dlg.DialogCode.Accepted),
+        ):
+            self.win.links()
+        self.assertEqual([j.download_height for j in self.db.load()], [1080, 1080])
         self.assertEqual(len(self.win.jobs), 2)
         with patch("minecraft_studio.ui.window.alert") as alert:
             self.win.add_sources(dlg.urls)

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+
+- Limit YouTube downloads to 720p by default with an optional 1080p limit per batch. Prefer 30 fps.
+
 ## 0.2.1
 
 - Introduced an installable Python package with a standard src layout.
