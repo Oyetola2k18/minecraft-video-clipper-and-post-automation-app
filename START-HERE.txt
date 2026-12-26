@@ -1,0 +1,81 @@
+Minecraft Studio   /   0.2.1   /   Windows 11 x64
+
+UPDATING FROM 0.1.0 OR 0.2.0
+
+Close the old app. Extract this whole ZIP to a fresh local folder. Keep the old
+exports in place. Open MinecraftStudio.exe in the new folder under the same
+Windows account. It reads the existing queue and posted flags. Do not open the
+old version again while you have pending direct posts.
+
+A previous error mentioning PYI or unicodedata.pyd came from the old downloader
+unpacking itself. This build runs the downloader directly from the runtime folder.
+Choose Editor, then Resume queue. If a usable download is present in the job's
+source folder it will be reused. Do not remove the failed row or paste it again.
+
+START
+
+1. Right-click the ZIP in File Explorer and choose Extract All. Pick a short local path
+   with room for your videos. Keep the extracted files together.
+2. Double-click MinecraftStudio.exe in the extracted folder. The executable is unsigned.
+   This is a portable app. It does not require a system-wide install or admin rights.
+3. Choose Add files (Ctrl+O) or drop one or more video files into the window.
+   Paste links (Ctrl+L) accepts one permitted YouTube video per line.
+4. Select each row and enter a heading. The white first line is required. The yellow
+   second line is optional. For reposts, enter the original creator's name or handle.
+   Use Apply credit to all if every video has the same creator.
+5. Choose Full frame to keep the whole picture or 4:3 crop for a closer view like the
+   example. Check the edges of the gameplay before you choose the crop.
+6. Use Change folder or keep the default Videos folder. Press Start queue.
+
+POST DIRECTLY FROM THE APP (OPTIONAL)
+
+1. Open Posting queue and choose Connect TikTok. Open Zernio and connect your
+   TikTok account in the Zernio dashboard. Zernio is a third-party service.
+   Review its plan and account limits before connecting.
+2. Choose Create API key. Paste your Zernio key in the masked field in the app,
+   select Load accounts, check the destination and choose Connect. Never enter
+   your TikTok password in Minecraft Studio. No YouTube key is used.
+3. Select the first unposted part. Choose Review & post. Start with This part
+   only, or select This video or All remaining if available. Use Play to watch
+   each clip. You can edit the post description. Choose Next part to review each
+   one. The heading already rendered into the video stays the same.
+4. Choose the audience, disclosures and interactions for the selection. New
+   Zernio connections may offer public video posts only. If you need a different
+   option, cancel and use TikTok Studio instead.
+5. Confirm your review and click Post. Only proceed if you have permission to
+   share each clip and its audio. Zernio receives the exported video and
+   description and stores media at a URL accessible to anyone with that link.
+   Keep the app open while it publishes in order. It will wait for each post to
+   be confirmed before sending the next one.
+
+Stop prevents later uploads. It cannot withdraw an upload or cancel an already
+submitted post. If a part is Pending, use Check status. Never upload the same
+part again until you have verified its status. Zernio may release a queued post
+later. A failed post stops the batch. Review the next unposted part to continue.
+Disconnect forgets the key in this app. Closing the app also clears the session.
+Use Zernio to revoke the key or remove the account connection.
+
+MANUAL ALTERNATIVE
+
+Open folder finds an MP4 on disk. Copy caption copies its post text. Open TikTok
+Studio launches the website. Choose the MP4 and publish there. Click Mark as
+posted only after it goes live. This updates the local checklist. No Zernio
+account is needed for local editing, downloads or manual posting.
+The app ignores subtitle tracks and uses no AI. Text already in the picture stays.
+
+QUICK CHECKS
+
+- A 21-minute video makes three 7-minute parts. A 40-minute video makes five
+  8-minute parts. A single clip of 8 minutes or less has no PART label.
+- Every file is checked for 1080 x 1920 at 30 fps, at most 480 seconds and
+  at most 300,000,000 bytes. The heading lasts for the first five seconds.
+- Pause queue finishes the current download or part. You can close the window
+  after it pauses. Resume queue reuses completed and validated parts.
+- The X removes an item from the active queue. It leaves exported files on disk.
+- A video link can fail if the source requires access or YouTube changes its service.
+  Use a permitted local copy in that case. No channel, playlist or login is needed.
+- Diagnose.cmd runs a local integrity check and temporary one-second render.
+  It does not send files anywhere. The default log and history are stored under
+  %LOCALAPPDATA%\MinecraftStudio. Never send private log or account data publicly.
+
+For development details, testing notes and components, see README.md.

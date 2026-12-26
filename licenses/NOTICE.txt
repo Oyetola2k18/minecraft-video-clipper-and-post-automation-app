@@ -1,0 +1,47 @@
+Third-party components in Minecraft Studio
+
+The application's original code is MIT-licensed (see LICENSE). The dependencies
+listed below retain their own licenses. The source repository does not include
+prebuilt third-party executables or Python/Qt runtimes. These notices apply to
+the optional Windows distribution assembled by the user.
+
+
+Python 3.13.17, Windows x64 embedded distribution. See runtime/LICENSE.txt.
+https://www.python.org/downloads/release/python-31317/
+
+PySide6 Essentials, shiboken6 and the dynamically loaded Qt libraries 6.9.3.
+Used under the GNU LGPL version 3. See LGPL-3.txt and GPL-3.txt.
+The included binaries are unmodified, dynamically loaded components. You may
+replace compatible libraries and debug modifications as permitted by the LGPL.
+https://download.qt.io/archive/qt/6.9/6.9.3/single/
+https://code.qt.io/cgit/pyside/pyside-setup.git/tag/?h=v6.9.3
+https://pypi.org/project/PySide6-Essentials/6.9.3/
+https://pypi.org/project/shiboken6/6.9.3/
+The Python and Qt distributions include Microsoft runtime libraries under their
+respective distribution terms.
+
+FFmpeg and FFprobe 9.1 essentials, unmodified standalone programs from Gyan.
+See FFmpeg-build.txt for configuration and source revision, and GPL-3.txt.
+https://www.gyan.dev/ffmpeg/builds/
+https://github.com/FFmpeg/FFmpeg/commit/74e4393595
+
+yt-dlp 2026.12.12. The project is under the Unlicense. See yt-dlp.txt.
+yt-dlp-ejs 0.9.0 and certifi 2026.11.20. See their licenses under runtime/*.dist-info/.
+https://pypi.org/project/yt-dlp-ejs/0.9.0/
+https://pypi.org/project/certifi/2026.11.20/
+https://github.com/yt-dlp/yt-dlp/releases/tag/2026.12.12
+https://github.com/yt-dlp/yt-dlp/tree/2026.12.12
+
+The downloader also uses Requests 2.34.2, urllib3 2.8.0, charset-normalizer
+3.5.3, idna 3.21 and Brotli 1.2.1. Their original license notices are under
+runtime in each package's .dist-info/licenses folder. See docs/packaging.md.
+
+Deno 2.9.10. See Deno.txt and the project's notices.
+https://github.com/denoland/deno/tree/v2.9.10
+
+Inter fonts and a static 850-weight instance of Montserrat renamed Studio Display
+are distributed under SIL OFL 1.1. See assets/Inter-OFL.txt and assets/OFL.txt.
+https://github.com/google/fonts/tree/main/ofl/montserrat
+https://github.com/rsms/inter
+
+The launcher was built using Zig 0.13.0. See Zig.txt.

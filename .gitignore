@@ -1,0 +1,65 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+# Build outputs and downloaded dependency binaries
+build/
+builddeps/
+dist/
+release/
+runtime/
+tools/
+*.exe
+*.dll
+*.pyd
+*.res
+*.obj
+*.zip
+*.whl
+*.bundle
+SHA256SUMS.txt
+# Personal media and local app state
+*.mp4
+*.mkv
+*.webm
+*.mov
+*.avi
+*.m4v
+*.mp3
+*.wav
+*.part
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+*.log
+exports/
+downloads/
+history/
+source.mkv
+parts.json
+post-captions.txt
+.render-*/
+# Credentials and personal configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+credentials.json
+secrets.json
+tokens.json
+hosts.yml
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
