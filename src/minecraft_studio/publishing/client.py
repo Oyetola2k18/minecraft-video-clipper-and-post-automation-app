@@ -252,14 +252,18 @@ class Zernio:
         secure_url(info.get("url"))
         return info["url"]
 
-    def submit(self, account, caption, url, options, ref):
+    def submit(self, account, caption, url, options, ref, scheduled_for=None):
         return self.request(
             "POST",
             "/posts",
             {
                 "externalId": ref,
                 "content": caption,
-                "publishNow": True,
+                **(
+                    {"scheduledFor": scheduled_for}
+                    if scheduled_for
+                    else {"publishNow": True}
+                ),
                 "mediaItems": [{"type": "video", "url": url}],
                 "platforms": [
                     {

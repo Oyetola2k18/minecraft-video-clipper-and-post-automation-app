@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3
+
+- Choose Post now or Schedule via Zernio with local date, time and spacing for batches.
+
 ## 0.2.2
 
 - Limit YouTube downloads to 720p by default with an optional 1080p limit per batch. Prefer 30 fps.

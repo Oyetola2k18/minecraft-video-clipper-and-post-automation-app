@@ -1,4 +1,4 @@
-Minecraft Studio   /   0.2.2   /   Windows 11 x64
+Minecraft Studio   /   0.2.3   /   Windows 11 x64
 
 UPDATING FROM 0.1.0 OR 0.2.0
 

@@ -268,6 +268,38 @@ class PublisherTests(unittest.TestCase):
         check_post(self.api, acc, self.store, job, 0, noop, self.stop)
         return job
 
+    def test_schedule(self):
+        self.assertEqual(
+            publish(
+                self.api,
+                ACC,
+                self.store,
+                self.clips,
+                OPTIONS,
+                noop,
+                self.stop,
+                4102444800,
+                15,
+            ),
+            2,
+        )
+        self.assertEqual(
+            [p["scheduledFor"] for p in self.wire.posts],
+            ["2100-01-01T00:00:00Z", "2100-01-01T00:15:00Z"],
+        )
+        self.assertFalse(any("publishNow" in p for p in self.wire.posts))
+        job = self.store.load()[0]
+        self.assertTrue(all(pending(p) and not p["posted"] for p in job.parts))
+        with self.assertRaises(StudioError):
+            self.send()
+        self.assertEqual(len(self.wire.sent), 2)
+        self.assertEqual(self.reload_status().next_part, 1)
+
+    def test_past_time(self):
+        with self.assertRaises(StudioError):
+            publish(self.api, ACC, self.store, self.clips, OPTIONS, noop, self.stop, 1)
+        self.assertFalse(self.wire.sent)
+
     def test_session_and_sequential_complete(self):
         self.assertEqual(self.api.accounts(self.stop), [ACC])
         self.clips[0].caption = "Edited title\nPART 1/2\n@creator"
@@ -405,6 +437,9 @@ class PublisherTests(unittest.TestCase):
                 QTimer.singleShot(5, approve)
                 return
             dlg.scope.setCurrentIndex(1)
+            dlg.timing.setCurrentIndex(1)
+            self.schedule_controls = dlg.when.isVisible() and dlg.spacing.isVisible()
+            dlg.timing.setCurrentIndex(0)
             dlg.text.setPlainText("new post one")
             dlg.privacy.setCurrentIndex(1)
             self.observations = [
@@ -425,6 +460,7 @@ class PublisherTests(unittest.TestCase):
 
         QTimer.singleShot(5, approve)
         p.send.click()
+        self.assertTrue(self.schedule_controls)
         self.assertEqual(self.observations, [False, False, False, True, False])
         self.assertEqual(
             [q["content"] for q in self.wire.posts], ["new post one", "new post two"]

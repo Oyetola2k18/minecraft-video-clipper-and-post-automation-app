@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from pathlib import Path
 
 from PySide6.QtCore import (
@@ -174,6 +175,8 @@ class Posting(QWidget):
                     label(
                         "Posted"
                         if p["posted"]
+                        else "Scheduled"
+                        if p.get("delivery", {}).get("phase") == "scheduled"
                         else "Pending"
                         if pending(p)
                         else "Retry"
@@ -230,6 +233,12 @@ class Posting(QWidget):
             if p.get("delivery", {}).get("phase") == "published"
             else "Confirmed by you."
             if p["posted"]
+            else "Scheduled via Zernio for "
+            + datetime.fromtimestamp(p["delivery"]["scheduled_at"]).strftime(
+                "%d %b %Y, %H:%M"
+            )
+            + " (PC local time). Check status after publication."
+            if p.get("delivery", {}).get("phase") == "scheduled"
             else "May still publish. Check status before attempting another upload."
             if waiting
             else "Review one part or a batch above. For manual uploads, mark each part after it goes live."

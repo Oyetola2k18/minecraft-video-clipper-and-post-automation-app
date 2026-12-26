@@ -6,6 +6,7 @@ import re
 import time
 import uuid
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from pathlib import Path
 
 from minecraft_studio.core.errors import StudioError
@@ -32,6 +33,7 @@ def interactions(limits):
 
 def pending(part):
     return not part.get("posted") and (part.get("delivery") or {}).get("phase") in (
+        "scheduled",
         "submitting",
         "pending",
     )
@@ -76,11 +78,20 @@ class Clip:
                 "The reviewed file changed. Review it again before publishing."
             )
 
-    def check(self, limits, options):
+    def check(self, limits, options, previous=None):
         self.check_file()
         if (
             self.job.status != "Ready"
-            or self.job.next_part != self.index
+            or (
+                self.job.next_part != self.index
+                and not (
+                    previous
+                    and previous.job is self.job
+                    and previous.index + 1 == self.index
+                    and previous.part.get("delivery", {}).get("phase") == "scheduled"
+                )
+            )
+            or self.part.get("posted")
             or pending(self.part)
         ):
             raise StudioError(
@@ -183,7 +194,24 @@ def check_post(api, account, store, job, index, progress, stop, attempts=1):
     )
 
 
-def publish(api, account, store, clips, options, progress, stop):
+def schedule_time(timestamp):
+    if timestamp < time.time() + 60:
+        raise StudioError(
+            "Choose a later time. Allow at least one minute after upload. Check the queue for parts already submitted."
+        )
+    return (
+        datetime.fromtimestamp(timestamp, timezone.utc)
+        .isoformat()
+        .replace("+00:00", "Z")
+    )
+
+
+def publish(
+    api, account, store, clips, options, progress, stop, start=None, interval=60
+):
+    if start is not None and interval < 1:
+        raise StudioError("Choose a positive interval between parts.")
+    previous = None
     for position, clip in enumerate(clips, 1):
 
         def report(message, percent, position=position):
@@ -191,26 +219,32 @@ def publish(api, account, store, clips, options, progress, stop):
 
         checkpoint(stop)
         report("Checking file and account", 0)
-        clip.check(api.limits(account), options)
+        due = None
+        if start is not None:
+            due = start + (position - 1) * interval * 60
+            schedule_time(due)
+        clip.check(api.limits(account), options, previous)
         checkpoint(stop)
         url = api.upload(clip, report, stop)
         checkpoint(stop)
         clip.check_file()
         report("Submitting post", 100)
         job, part = clip.job, clip.part
+        when = schedule_time(due) if due is not None else None
         ref = uuid.uuid4().hex
         # A lost response must leave the queue on this part. An externalId
         # permits read-only reconciliation even when no post ID was received.
         part["caption"] = clip.caption
         part["delivery"] = {
             "phase": "submitting",
+            **({"scheduled_at": due} if when else {}),
             "account": account.id,
             "request": ref,
             "at": int(time.time()),
         }
         store.save(job)
         try:
-            result = api.submit(account, clip.caption, url, options, ref)
+            result = api.submit(account, clip.caption, url, options, ref, when)
             post_id = safe_id(result.get("id"))
         except Refused:
             part["delivery"]["phase"] = "refused"
@@ -218,6 +252,11 @@ def publish(api, account, store, clips, options, progress, stop):
             raise
         except StudioError:
             raise StudioError(UNKNOWN) from None
+        if when:
+            part["delivery"].update(phase="scheduled", post=post_id)
+            store.save(job)
+            previous = clip
+            continue
         part["delivery"].update(phase="pending", post=post_id)
         store.save(job)
         check_post(api, account, store, job, clip.index, report, stop, attempts=49)

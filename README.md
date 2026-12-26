@@ -7,7 +7,7 @@ A Windows desktop application that converts authorised landscape gameplay record
 [![Tests](https://github.com/Oyetola2k18/minecraft-video-clipper-and-post-automation-app/actions/workflows/ci.yml/badge.svg)](https://github.com/Oyetola2k18/minecraft-video-clipper-and-post-automation-app/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Python](https://img.shields.io/badge/Python-3.12%20%7C%203.13-blue)
-![Version](https://img.shields.io/badge/version-0.2.2-lightgrey)
+![Version](https://img.shields.io/badge/version-0.2.3-lightgrey)
 
 Minecraft Studio is an independent open-source project for creators who own or have permission to edit and republish source videos. Editing runs locally and requires no AI service, transcription model or subscription.
 
@@ -155,3 +155,9 @@ Only process and publish media you have permission to use. Credit does not repla
 The original application code is licensed under the [MIT License](LICENSE). Dependencies and fonts retain their own licenses. See [third-party notices](licenses/NOTICE.txt). Review the redistribution requirements before distributing a portable package containing third-party binaries.
 
 Minecraft Studio is independent of Mojang, Microsoft, YouTube, TikTok and Zernio.
+
+## Schedule TikTok posts
+
+In Posting queue, open Review & post. Post now waits for each publication before sending the next part. Schedule via Zernio uses your PC clock and time zone. Choose the first date and time and, for batches, the minutes between parts (default 60). Review and approve every part. The app uploads the files immediately, so leave enough time for the entire batch. A slot with less than one minute remaining after upload is rejected locally. Earlier accepted posts stay scheduled.
+
+Keep the app open until submission finishes. Zernio handles delivery afterwards. Manage changes and cancellations in Zernio. The queue shows the original requested time. Use Check status in source order after publication to unlock the next part. Provider limits or failures may delay posts or change their actual order.

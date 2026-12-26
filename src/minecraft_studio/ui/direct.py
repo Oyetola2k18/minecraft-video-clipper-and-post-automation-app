@@ -5,17 +5,20 @@ from __future__ import annotations
 import sqlite3
 import subprocess as sp
 import threading
+import time
 
-from PySide6.QtCore import Qt, QThread, QUrl, Signal
+from PySide6.QtCore import QDateTime, Qt, QThread, QUrl, Signal
 from PySide6.QtGui import QDesktopServices, QPixmap
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
+    QDateTimeEdit,
     QDialog,
     QLineEdit,
     QPlainTextEdit,
     QProgressBar,
     QPushButton,
+    QSpinBox,
 )
 
 from minecraft_studio.core.errors import StudioError
@@ -393,6 +396,23 @@ class Review(QDialog):
             row.addWidget(b)
         row.addStretch()
         box.addLayout(row)
+        row = layout(space=8)
+        self.timing = QComboBox()
+        self.timing.addItems(["Post now", "Schedule via Zernio"])
+        self.when = QDateTimeEdit(QDateTime.currentDateTime().addSecs(3600))
+        self.when.setTime(self.when.time().addSecs(-self.when.time().second()))
+        self.when.setDisplayFormat("dd MMM yyyy  HH:mm")
+        self.when.setCalendarPopup(True)
+        self.zone = label("PC local time", "small")
+        self.spacing = QSpinBox()
+        self.spacing.setRange(1, 10080)
+        self.spacing.setValue(60)
+        self.spacing.setPrefix("Every ")
+        self.spacing.setSuffix(" min")
+        for widget in (self.timing, self.when, self.zone, self.spacing):
+            row.addWidget(widget)
+        row.addStretch()
+        box.addLayout(row)
         self.message = note("", "warn")
         box.addWidget(self.message)
         box.addWidget(
@@ -415,6 +435,9 @@ class Review(QDialog):
         self.post = button("Post to TikTok", "post", "action", self.approve)
         actions.addWidget(self.post)
         box.addLayout(actions)
+        self.timing.currentIndexChanged.connect(self.changed)
+        self.when.dateTimeChanged.connect(self.changed)
+        self.spacing.valueChanged.connect(self.changed)
         self.scope.currentIndexChanged.connect(self.reset)
         self.privacy.currentIndexChanged.connect(self.changed)
         self.commercial.currentIndexChanged.connect(self.changed)
@@ -528,6 +551,14 @@ class Review(QDialog):
             warning = "Review each part with Next part. The publishing settings apply to the whole selection."
         if not warning and not self.privacy.currentData():
             warning = "Choose who can see the post before continuing."
+        scheduled = self.timing.currentIndex() == 1
+        self.when.setVisible(scheduled)
+        self.zone.setVisible(scheduled)
+        self.spacing.setVisible(scheduled and self.count > 1)
+        if scheduled and self.when.dateTime().toSecsSinceEpoch() < time.time() + 60:
+            warning = (
+                "Choose a future time with at least one minute to spare after upload."
+            )
         self.message.setText(
             warning
             or (
@@ -535,6 +566,8 @@ class Review(QDialog):
                 if paid
                 else "TikTok will show a promotional label."
                 if self.commercial.currentData() == "brand_organic"
+                else "Upload now. Manage scheduled posts in Zernio."
+                if scheduled
                 else "Each part waits for the previous post to publish."
             )
         )
@@ -545,11 +578,12 @@ class Review(QDialog):
         )
         self.agree.setEnabled(not warning)
         self.post.setText(
-            f"Post {self.count} part{'s' if self.count != 1 else ''} to TikTok"
+            f"{'Schedule' if scheduled else 'Post'} {self.count} part{'s' if self.count != 1 else ''} to TikTok"
         )
         self.post.setEnabled(not warning and self.agree.isChecked())
 
     def approve(self):
+        self.toggle()
         if not self.post.isEnabled():
             return
         self.save_caption()
@@ -621,16 +655,37 @@ class DirectSession:
             review = Review(pane, account, limits, rows, self.opener)
             accepted = review.exec()
             clips, options = review.approved, review.options
+            start_at = (
+                review.when.dateTime().toSecsSinceEpoch()
+                if review.timing.currentIndex()
+                else None
+            )
+            interval = review.spacing.value()
             review.deleteLater()
             if not accepted or not clips:
                 return
             count = run_task(
                 pane,
-                "Posting to " + account.name,
+                ("Scheduling for " if start_at else "Posting to ") + account.name,
                 lambda progress, stop: publish(
-                    api, account, store, clips, options, progress, stop
+                    api,
+                    account,
+                    store,
+                    clips,
+                    options,
+                    progress,
+                    stop,
+                    start_at,
+                    interval,
                 ),
             )
+            if start_at:
+                self.alert(
+                    pane,
+                    "Schedule submitted",
+                    f"Zernio accepted {count} part(s). Manage them in Zernio. Use Check status after publication.",
+                )
+                return
             self.alert(
                 pane,
                 "Publication confirmed",
